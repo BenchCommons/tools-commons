@@ -1,9 +1,8 @@
 # 001. Tasks
 
-- [x] ADR 0001: extraction rule and ownership.
-- [x] Spec 001: scope, candidate table and compatibility with tools-benchmark#41.
-- [ ] Maintainer review of ADR 0001 and spec 001.
-- [ ] Verify `changed --since` duplication (catalog-algorithms, catalog-web-frameworks).
-- [ ] Verify Docker run helper duplication or drop the candidate.
-- [ ] Ask tools-benchmark and catalog-ssg owners whether they accept a shared JSON Schema validator under R-2.
-- [ ] Spec 002 for the first extracted unit, if any.
+Open items are tracked in issues, not here.
+
+- [#3](https://github.com/BenchCommons/tools-commons/issues/3): JSON Schema subset validator.
+- [#4](https://github.com/BenchCommons/tools-commons/issues/4): changed-since selection.
+- [#5](https://github.com/BenchCommons/tools-commons/issues/5): Docker run helpers.
+- [#1](https://github.com/BenchCommons/tools-commons/issues/1): scope of the library.

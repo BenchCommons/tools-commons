@@ -9,29 +9,32 @@ Issue: [#1](https://github.com/BenchCommons/tools-commons/issues/1). Decision: [
 ## Requirements
 
 - **R-1 Ownership.** Contracts stay with their owner repo (see [CONTRACTS.md](https://github.com/BenchCommons/.product/blob/main/CONTRACTS.md)). This repo may host code that implements a contract, never the contract text.
-- **R-2 Extraction trigger.** Code moves here only when the two conditions in ADR 0001 hold: logic present in two repos (or one repo plus a linked written need), and an owner decision to depend on a pinned `tools-commons` tag.
+- **R-2 Extraction trigger.** Code moves here only when both hold: (a) the same logic is present in two repos, or in one repo plus a linked written need from a second, and (b) the owner of each copy decides, in its own spec or ADR, to depend on a pinned `tools-commons` tag.
+- **R-2a "Same logic" is shown, not asserted.** The extraction issue links a comparison with: the file and commit of each copy; a set of cases (inputs, flags or schemas) run through every copy; the observed result per copy and case; and the list of differences. Copies count as the same logic when every case gives the same result, or when each difference is listed and each owner accepts one behaviour. A statement in a plan or issue that code is "reused" or "copied" is a lead, not evidence.
 - **R-3 One spec per unit.** Each extracted unit gets its own spec here with consumers, API, version policy and a statement that the owner's contract is unchanged.
 - **R-4 No premature stack.** Language, packaging and the pin format (release tag or git dependency) are decided in the spec of the first extracted unit. Python 3.12 is the expected language because tools-benchmark and tools-dataset use it, but nothing is fixed before that spec.
 
 ## Candidates from #1, as of this spec
 
-Status uses facts checked on GitHub on 2026-11-28. "Stays" means no extraction now.
+Facts were read from GitHub on 2026-11-28 at the commits named. "Stays" means no extraction now. Each undecided candidate has an issue; this spec does not decide it.
 
 | Candidate | Evidence | Decision |
 |---|---|---|
 | Catalog contract checker (`check_catalog.py`) | Owned by tools-benchmark spec 010 R-20; implemented in the draft [tools-benchmark#41](https://github.com/BenchCommons/tools-benchmark/pull/41); catalogs run it against a pinned tools-benchmark tag. | Stays in tools-benchmark. Not duplicated here. |
 | Input contract checker (tools-dataset spec 001) | Contract owned by tools-dataset; not implemented ([tools-dataset#1](https://github.com/BenchCommons/tools-dataset/issues/1) open). | Stays. No evidence of reuse. |
-| JSON Schema subset validator | Two copies: `toolset/utils/jsonschema_lite.py` in the head of tools-benchmark#41 and `validate` in `tools/build_index.py` of catalog-ssg. tools-benchmark's plan says it reuses the subset catalog-ssg uses. | First extraction candidate. Not decided: needs R-2 owner decisions from both repos. |
-| `changed --since` selection of implementation folders | Reported in #1 for catalog-algorithms and catalog-web-frameworks; not re-verified here. | Open. Verify the duplication before any spec. |
+| JSON Schema subset validator | Two copies with different behaviour: tools-benchmark `toolset/utils/jsonschema_lite.py` (#41 head `dec0fec`) supports `allOf` and `if/then` and ignores unknown keywords; catalog-ssg `tools/build_index.py` (`397cd07`) supports `format`, `uniqueItems` and `maximum` and raises `SchemaError` on an unsupported keyword. | Not shown to be the same logic (R-2a). Undecided: [#3](https://github.com/BenchCommons/tools-commons/issues/3). |
+| Changed-since selection of implementation folders | catalog-web-frameworks `tools/catalog.py` (`9b58ea1`): `changed --since REF` (lines 8, 686-687). catalog-algorithms `scripts/hello.py` (`a866fab`): `--changed-since` (lines 200, 492), `changed_slugs` at line 358. Both diff against a ref and treat tooling changes as "run everything"; flag name and the unit selected differ. | Duplication of intent is confirmed; same logic is not shown. Undecided: [#4](https://github.com/BenchCommons/tools-commons/issues/4). |
 | Retry wrappers for downloads | Live in tools-dataset ([ADR 0007](https://github.com/BenchCommons/tools-dataset/blob/main/docs/adr/0007-source-toolkit-lives-in-tools-dataset.md)); its consumers are dataset repos. | Stays in tools-dataset. Moves only through R-2. |
-| Docker run helpers | No concrete duplicate cited. | Open. Needs evidence. |
+| Docker run helpers | No concrete duplicate cited. | Undecided: [#5](https://github.com/BenchCommons/tools-commons/issues/5). |
 
 ## Compatibility with tools-benchmark#41
 
-- R-20 of spec 010 is unchanged: the checker is shipped by tools-benchmark and run by catalog CI at a pinned tools-benchmark tag.
-- The PR does not import `tools-commons`, and this repo changes no file in it.
-- If the validator is extracted later, tools-benchmark and catalog-ssg switch to the shared copy happen in their own PRs, after their owners accept R-2. Until then both keep their copies.
-- The PR is a draft. If its R-20 changes, this table is the only place here that needs an update.
+Read at #41 head `dec0fec` against its base `master` (`0ab8ac8`). #41 is a draft.
+
+- **Ownership of R-20 is unchanged.** tools-benchmark ships `tools/check_catalog.py`, and a catalog's CI runs it at a pinned tools-benchmark tag. The head adds to R-20 that catalog input is untrusted (manifest paths relative and inside the root, symlinks reported, duplicate index ids reported), and that `index.check` runs catalog code through the shell, so the checker should run only on trusted catalogs or with `--skip-index-check`. The head also changes spec 010 status from "proposed, awaiting review" to "in implementation".
+- **"Stdlib only" means no third-party package.** `check_catalog.py` imports `toolset.utils.jsonschema_lite` (lines 32-34), so it needs a tools-benchmark checkout and does not run standalone. A shared copy of the validator would change that dependency, and only tools-benchmark can decide it.
+- **Schema validation is not shared.** #41 uses its own validator and publishes its own schemas (`schema/*.schema.json`). Nothing here imports, redefines or changes them. The statement in its `plan.md` that it reuses the subset of catalog-ssg is not confirmed: see the validator row above.
+- This PR changes no file in #41 or any consumer. If R-20 or the validator changes before merge, the rows above are the only text here to update.
 
 ## Out of scope
 
@@ -39,5 +42,4 @@ Code, packaging, release pipeline, tests of extracted code, and any edit to a co
 
 ## Acceptance
 
-- [ ] Maintainer approves ADR 0001 and this spec.
-- [ ] Issue #1 candidates are tracked by the table above; each "Open" row becomes a verified decision or a linked issue before 1.0.0.
+ADR 0001 and this spec are approved by a maintainer through the review of the PR that adds them. Pending decisions are tracked in issues [#3](https://github.com/BenchCommons/tools-commons/issues/3), [#4](https://github.com/BenchCommons/tools-commons/issues/4) and [#5](https://github.com/BenchCommons/tools-commons/issues/5), all part of [#1](https://github.com/BenchCommons/tools-commons/issues/1).

@@ -14,7 +14,7 @@ Without a rule, issue #1 and R-20 read as two different homes for the same check
 ## Decision
 - A contract is owned, specified and versioned by its owner repo. `tools-commons` never owns or redefines a contract.
 - Code moves to `tools-commons` only when both hold:
-  1. at least two repos already contain the same logic, or one repo contains it and a second repo has a written, linked need for it;
+  1. at least two repos already contain the same logic, or one repo contains it and a second repo has a written, linked need for it. "Same logic" is shown by a linked comparison, as defined in R-2a of [spec 001](../specs/001-scope-and-extraction-rule/spec.md), not asserted;
   2. the owner of the code accepts, in its own spec or ADR, to depend on `tools-commons` at a pinned release tag.
 - Until then the code stays where it is. This repo does not copy it, and it does not publish a package for it.
 - A move is one `tools-commons` spec per extracted unit. It names the consumers, the API and the version policy, and it states that the owner's contract text does not change.
