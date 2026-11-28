@@ -5,4 +5,4 @@
 3. For the first candidate that meets R-2, write spec 002 here with consumers, API, language, packaging and pin format, after each owner repo has accepted the dependency in its own spec or ADR.
 4. Only then add code, tests and CI for that unit, and add the repo's stack and runbooks to `AGENTS.md`.
 
-Risks: owner repos may keep their copies, in which case this repo stays without code and release 1.0.0 needs that outcome recorded in [#1](https://github.com/BenchCommons/tools-commons/issues/1); tools-benchmark#41 may change R-20 or its validator before merge.
+Risks: owner repos may keep their copies, in which case this repo stays without code; whether that satisfies release 1.0.0 is a pending decision recorded in [#1](https://github.com/BenchCommons/tools-commons/issues/1) and in spec 001; tools-benchmark#41 may change R-20 or its validator before merge.
